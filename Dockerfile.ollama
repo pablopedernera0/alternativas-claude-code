@@ -12,4 +12,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 RUN curl -fsSL https://ollama.com/install.sh | sh
 
 EXPOSE 11434
-CMD ["ollama", "serve"]
+
+# OLLAMA_HOST se setea solo para este proceso, no como ENV del contenedor: si quedara
+# como variable de entorno general, cualquier "docker exec ... ollama <comando>" (pull,
+# list, etc.) la heredaría también del lado del cliente CLI, que la usa para decidir a
+# dónde conectarse — y un cliente no puede conectarse a 0.0.0.0 (falla con "something
+# went wrong", sin ningún log del lado del servidor, porque el pedido nunca sale).
+CMD ["sh", "-c", "OLLAMA_HOST=0.0.0.0:11434 exec ollama serve"]

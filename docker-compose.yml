@@ -9,7 +9,6 @@ services:
         NO_PROXY: ${NO_PROXY:-}
     container_name: alternativas-ollama
     environment:
-      OLLAMA_HOST: 0.0.0.0:11434
       HTTP_PROXY: ${HTTP_PROXY:-}
       HTTPS_PROXY: ${HTTPS_PROXY:-}
       http_proxy: ${HTTP_PROXY:-}
@@ -18,6 +17,27 @@ services:
       no_proxy: localhost,127.0.0.1,${NO_PROXY:-}
     volumes:
       - ollama-data:/root/.ollama
+    networks:
+      - red-alternativas
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: alternativas-webui
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBUI_AUTH: "False"
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      http_proxy: ${HTTP_PROXY:-}
+      https_proxy: ${HTTPS_PROXY:-}
+      NO_PROXY: ollama,localhost,127.0.0.1,${NO_PROXY:-}
+      no_proxy: ollama,localhost,127.0.0.1,${NO_PROXY:-}
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui-data:/app/backend/data
     networks:
       - red-alternativas
 
@@ -53,3 +73,4 @@ networks:
 
 volumes:
   ollama-data:
+  open-webui-data:
